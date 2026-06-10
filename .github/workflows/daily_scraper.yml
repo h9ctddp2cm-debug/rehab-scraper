@@ -1,0 +1,32 @@
+name: 每日復康產品價錢更新器
+
+on:
+  schedule:
+    # 每日 UTC 18:00 (即香港時間凌晨 2:00) 自動執行
+    - cron: '0 18 * * *'
+  # 容許手動撳掣執行
+  workflow_dispatch:
+
+jobs:
+  scrape-and-update:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 📥 下載代碼
+      uses: actions/checkout@v3
+
+    - name: 🐍 設定 Python 環境
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: 📦 安裝工具庫
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: 🚀 執行爬蟲並上傳至 Supabase
+      env:
+        SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      run: python rehab_scraper.py
